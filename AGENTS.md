@@ -93,6 +93,35 @@ ToolMeme/
 - khi ở PlanMode thì trước artifact được chấp thuận thì khi sửa và chấp nhận yêu cầu thì chỉ được cập nhật hoặc tạo mới artifact
 - khi ở PlanMode mà muốn tạo artifact thì tạm thời thoát chế độ, rồi tạo, sau đó quay về Plan mode
 - tuyệt đối không đọc file .env muốn đọc format của file .env thì đọc file .env.example  
+
+### 5.6. Hướng dẫn sử dụng EnvSettings
+Sử dụng `EnvSettings` (hoặc alias `Settings`) tại `src/app/config/settings.py` để đọc toàn bộ cấu hình từ file `.env` ở thư mục gốc (`BASE_DIR/.env`), hoạt động độc lập với Working Directory:
+
+```python
+from src.app.config import EnvSettings, get_settings
+
+# Lấy instance Singleton dùng chung (hoặc EnvSettings(custom_path) để tạo bản riêng)
+settings = get_settings()
+
+# Truy cập nhanh các biến chuẩn (.env.example)
+api_key = settings.google_api_key
+mongo_uri = settings.mongodb_uri
+mongo_user = settings.mongodb_username
+mongo_pass = settings.mongodb_password
+
+# Đọc mọi biến khác trong .env kèm ép kiểu an toàn
+debug = settings.get_bool("DEBUG_MODE", default=False)
+workers = settings.get_int("MAX_WORKERS", default=4)
+meme_dir = settings.get_path("MEME_DIR")
+required_val = settings.get_required("GOOGLE_API_KEY")
+settings.validate_required(["MONGODB_URI", "GOOGLE_API_KEY"])
+
+# Nạp lại cấu hình khi file .env thay đổi & đồng bộ sang os.environ khi cần cho SDK ngoài
+settings.reload()
+settings.apply_to_environ()
+```
+
+- **Bảo mật khi log/debug:** Luôn dùng `settings.to_safe_dict()` hoặc `repr(settings)` (đã tự động che API key, password và mật khẩu trong URI); tuyệt đối không log `settings.as_dict()` hay các giá trị bí mật thô.
 ---
 
 ## 6. Ghi chú mở rộng (TODO / Future Scope)
