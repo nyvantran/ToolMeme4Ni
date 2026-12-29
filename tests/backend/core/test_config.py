@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from backend.app.core.config import (
     Settings,
     clear_settings_cache,
+    get_project_root,
     get_settings,
     register_cache_clearer,
     unregister_cache_clearer,
@@ -159,3 +160,27 @@ def test_singleton_and_cache_clearer_registry_lifo_and_resilience(
         unregister_cache_clearer(clearer_one)
         unregister_cache_clearer(failing_clearer)
         unregister_cache_clearer(clearer_two)
+
+
+def test_sqlite_db_path_defaults_by_env_and_override(tmp_path: Path) -> None:
+    dev_cfg = Settings(env="dev", auto_create_dirs=False)
+    assert (
+        dev_cfg.sqlite_db_path
+        == (get_project_root() / "storage" / "toolmeme.db").resolve()
+    )
+
+    prod_data = tmp_path / "appdata"
+    prod_cfg = Settings(env="prod", data_dir=prod_data, auto_create_dirs=False)
+    assert prod_cfg.sqlite_db_path == (prod_data / "toolmeme.db").resolve()
+
+    test_data = tmp_path / "testdata"
+    test_cfg = Settings(env="test", data_dir=test_data, auto_create_dirs=False)
+    assert test_cfg.sqlite_db_path == (test_data / "toolmeme.db").resolve()
+
+    custom_db = tmp_path / "custom" / "override.db"
+    override_dev = Settings(env="dev", sqlite_db_path=custom_db, auto_create_dirs=False)
+    override_prod = Settings(
+        env="prod", sqlite_db_path=custom_db, auto_create_dirs=False
+    )
+    assert override_dev.sqlite_db_path == custom_db.resolve()
+    assert override_prod.sqlite_db_path == custom_db.resolve()

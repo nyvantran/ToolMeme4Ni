@@ -245,7 +245,11 @@ class Settings(BaseSettings):
             else self.vector_db_dir.expanduser().resolve()
         )
         self.sqlite_db_path = (
-            (self.data_dir / "toolmeme.db").resolve()
+            (
+                get_project_root() / "storage" / "toolmeme.db"
+                if self.env == "dev"
+                else self.data_dir / "toolmeme.db"
+            ).resolve()
             if self.sqlite_db_path is None
             else self.sqlite_db_path.expanduser().resolve()
         )
