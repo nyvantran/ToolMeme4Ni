@@ -14,7 +14,7 @@ Tài liệu này định nghĩa bối cảnh, kiến trúc, yêu cầu nghiệp 
 ### 1.2. Yêu cầu phi chức năng bắt buộc (Non-Functional Requirements)
 1. **Tách biệt tuyệt đối UI và Backend**: Hai phân hệ `ui/` và `backend/` độc lập hoàn toàn về phụ thuộc mã nguồn, chỉ giao tiếp qua hợp đồng DTO (Pydantic v2) và lớp Facade/API chuẩn hóa.
 2. **Khởi động nhanh bằng biến môi trường Windows**:
-   - Hỗ trợ gọi nhanh từ `Win+R`, Command Prompt hoặc PowerShell thông qua biến môi trường `PATH` và các biến cấu hình `IMGSEARCH_*` của Windows.
+   - Hỗ trợ gọi nhanh từ Command Prompt hoặc PowerShell thông qua biến môi trường `PATH` và các biến cấu hình `IMGSEARCH_*` của .env .
    - Giao diện phải hiển thị tức thì (< 1 giây): **tuyệt đối không** load model, kết nối API mạng hay quét thư mục đồng bộ trên Qt Main Thread; sử dụng cơ chế lazy-loading và background workers.
 3. **Cấu hình động tại thời điểm chạy (Dynamic Re-configuration)**:
    - Người dùng có thể cập nhật trực tiếp API Key, đường dẫn thư mục ảnh (`IMAGE_DIR`), model nhúng và các tham số tìm kiếm từ giao diện Settings mà không cần sửa code.
@@ -280,7 +280,7 @@ Trước khi báo hoàn thành một thay đổi mã nguồn, Agent phải tự 
 1. **Ranh giới UI / Backend**: `backend/` không import Qt; `ui/` không import SQLAlchemy/LangChain hay thao tác file ảnh trực tiếp.
 2. **Không block Main Thread**: Mọi thao tác tìm kiếm, thêm ảnh, đổi mã, đồng bộ thư mục, lưu cấu hình trên UI đều chạy bất đồng bộ qua `QRunnable`/`QThread`.
 3. **Đồng bộ 3 nguồn dữ liệu**: Mọi thao tác thêm/đổi mã/xóa ảnh đều giữ nhất quán giữa Filesystem (`IMAGE_DIR` + `THUMBNAIL_DIR`), SQLite DB và LangChain Vector Store.
-4. **Cấu hình động**: Nếu thêm trường cấu hình mới vào `Settings`, đã hỗ trợ đọc từ biến môi trường Windows (`IMGSEARCH_*`), cập nhật được qua `ConfigService` và làm mới được qua `clear_settings_cache()`.
+4. **Cấu hình động**: Nếu thêm trường cấu hình mới vào `Settings`, đã hỗ trợ đọc từ biến từ .env, cập nhật được qua `ConfigService` và làm mới được qua `clear_settings_cache()`.
 5. **Chất lượng & Kiểm thử**: Đã chạy `ruff check`, `ruff format` và `pytest` cho các luồng bị ảnh hưởng; không còn lỗi trong danh sách Anti-Patterns ở Mục 6.
 6. **PlanMode**:
     - khi ở PlanMode, thì trước khi artifact được chấp thuận thì chỉ được cập nhật hoặc tạo mới artifact theo yêu cầu.  
